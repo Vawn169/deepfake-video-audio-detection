@@ -1,0 +1,42 @@
+{
+ "thr_fpr5": 0.9877217708333333,
+ "thr_eer": 0.7132148541666666,
+ "val": {
+  "vd": {
+   "ffpp_val": {
+    "auc": 0.9646,
+    "false_alarm": 0.0147
+   },
+   "vb_val": {
+    "auc": 0.9812,
+    "false_alarm": 0.0147
+   },
+   "mavos_val": {
+    "auc": 0.8246,
+    "false_alarm": 0.1715
+   },
+   "lavdf_dev": {
+    "auc": 0.4825,
+    "false_alarm": 0.0
+   }
+  },
+  "api": {
+   "ffpp_val": {
+    "auc": 0.9786,
+    "false_alarm": 0.0221
+   },
+   "vb_val": {
+    "auc": 0.9931,
+    "false_alarm": 0.0221
+   },
+   "mavos_val": {
+    "auc": 0.4702,
+    "false_alarm": 0.0162
+   },
+   "lavdf_dev": {
+    "auc": 0.4547,
+    "false_alarm": 0.14
+   }
+  }
+ }
+}

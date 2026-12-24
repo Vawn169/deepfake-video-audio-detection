@@ -1,0 +1,13 @@
+model,features,dieu_kien,val_auc
+logistic,hf_ratio+rolloff95+flatness,True,0.4797
+logistic,hf_ratio,True,0.5308
+logistic,rolloff95,True,0.5613
+logistic,flatness,True,0.4609
+logistic,dur,False,0.4859
+logistic,mod20,False,0.5003
+random_forest,hf_ratio+rolloff95+flatness,True,0.4618
+random_forest,hf_ratio,True,0.4966
+random_forest,rolloff95,True,0.5215
+random_forest,flatness,True,0.4528
+random_forest,dur,False,0.4957
+random_forest,mod20,False,0.4869

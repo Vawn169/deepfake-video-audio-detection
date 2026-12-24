@@ -1,0 +1,13 @@
+model,features,val_auc
+logistic,dur_trim+mod20+hf_ratio+rolloff95+flatness,0.6046
+logistic,dur_trim,0.5
+logistic,mod20,0.5576
+logistic,hf_ratio,0.4848
+logistic,rolloff95,0.5062
+logistic,flatness,0.5968
+random_forest,dur_trim+mod20+hf_ratio+rolloff95+flatness,0.6662
+random_forest,dur_trim,0.5
+random_forest,mod20,0.6576
+random_forest,hf_ratio,0.506
+random_forest,rolloff95,0.5515
+random_forest,flatness,0.5576

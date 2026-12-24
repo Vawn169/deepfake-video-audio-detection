@@ -1,0 +1,21 @@
+{
+ "chon": {
+  "components": [
+   "m1",
+   "m2"
+  ],
+  "T_vb": 0.8342501322428385,
+  "T_new": 2.3651518599801737,
+  "m3_candidate": true,
+  "n_video": 4535,
+  "n_khong_mat": 50,
+  "n_ref_real": 1154,
+  "api_vb_val": 0.916058394160584
+ },
+ "cau_hinh": "V-B+m1+m2",
+ "bat_ds_moi": 0.61090458488228,
+ "bat_ds_hien_tai": 0.61090458488228,
+ "dk1_co_vb448": false,
+ "dk2_them_1_diem": false,
+ "dat": false
+}

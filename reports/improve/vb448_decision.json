@@ -1,0 +1,29 @@
+{
+ "chon_vb448": {
+  "components": [],
+  "T_vb": 0.7976,
+  "T_new": null,
+  "note": "khong co tap con hop le, giu API hien tai",
+  "m3_candidate": true,
+  "n_video": 4535,
+  "n_khong_mat": 50,
+  "n_ref_real": 1154,
+  "api_vb_val": 0.916058394160584
+ },
+ "bat_ds_moi": NaN,
+ "bat_ds_hien_tai": 0.61090458488228,
+ "tb_ood": 0.04989183320007734,
+ "tb_ood_ci": [
+  0.022820955194876986,
+  0.07677843197882628
+ ],
+ "ood_tung_tap": {
+  "mavos_val": 0.08699304140015468,
+  "lavdf_dev": 0.012790625
+ },
+ "dk1_khong_kem": false,
+ "dk2a_ds_them_1_diem": false,
+ "dk2b_ood": true,
+ "dat": false,
+ "khong_cat_duoc": {}
+}

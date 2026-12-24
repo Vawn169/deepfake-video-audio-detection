@@ -33,8 +33,9 @@ def _post(client, url, path):
 def test_health(client):
     r = client.get('/health').json()
     assert r['status'] == 'ok'
-    assert r['model_version'].startswith('effnet_b0-vb_s44')
+    assert r['model_version'].startswith('combo-vb_ens3+m1_ens3+m2_ens3')
     assert r['audio_model_version'].startswith('w2v2base-L4-mlp-audio_v2c_s44')
+    assert r['sync_model_version'] == 'syncnet_v2-fconf_min'
 
 
 def test_video_without_face_is_not_scored(client, media):
@@ -75,3 +76,18 @@ def test_unreadable_video_is_reported(client, tmp_path):
     bad = tmp_path / 'bad.mp4'; bad.write_bytes(b'not a video')
     r = _post(client, '/predict?heatmap=false', bad).json()
     assert r['status'] == 'unreadable' and r['verdict'] == 'inconclusive' and r['score'] is None
+
+
+def test_sync_without_face_or_audio_is_not_scored(client, media):
+    r = _post(client, '/predict_sync', media / 'noface_noaudio.mp4').json()
+    assert r['verdict'] == 'inconclusive' and r['fconf_min'] is None and r['status'] in ('few_faces', 'no_audio', 'short')
+
+
+def test_sync_rejects_audio_file(client, media):
+    assert _post(client, '/predict_sync', media / 'mono16k.wav').status_code == 415
+
+
+def test_sync_unreadable_video(client, tmp_path):
+    bad = tmp_path / 'bad.mp4'; bad.write_bytes(b'not a video')
+    r = _post(client, '/predict_sync', bad).json()
+    assert r['status'] == 'no_video' and r['verdict'] == 'inconclusive'

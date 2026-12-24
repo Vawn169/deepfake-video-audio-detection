@@ -1,0 +1,2 @@
+n,n_fake,auc_fusion_cv,auc_video,auc_audio,use_fusion
+1509,1037,0.8536,0.5148,0.851,False

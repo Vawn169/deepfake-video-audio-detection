@@ -1,0 +1,12 @@
+group,n,auc
+TONG,1961,0.7994
+kind=face-swap,40,0.6614
+kind=lip-sync,302,0.7979
+kind=avatar,465,0.8123
+engine=diff2lip,134,0.9763
+engine=facefusion,40,0.6614
+engine=hellomeme,150,0.8367
+engine=latentsync,168,0.6555
+engine=liveportrait,152,0.7479
+engine=memo,163,0.8498
+"fconf_min (khong hoc, dao dau)",1959,0.4266

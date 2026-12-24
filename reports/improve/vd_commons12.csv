@@ -1,0 +1,15 @@
+,score,score,high,high
+config,api,vd,api,vd
+clip,,,,
+c1.webm,0.011,0.9984,False,True
+c2.webm,0.7632,0.994,False,True
+c3.webm,,,False,False
+c4.webm,0.2151,0.6787,False,False
+c5.webm,,,False,False
+c6.webm,0.2123,0.9164,False,False
+c7.webm,0.7857,0.9083,False,False
+c8.webm,0.3635,0.5634,False,False
+caragiale.webm,0.1424,0.9995,False,True
+fs1.webm,0.9329,0.8602,True,False
+fs2_after.webm,0.9058,0.9854,True,False
+fs2_raw.webm,0.2216,0.5901,False,False

@@ -1,18 +1,19 @@
 import os, tempfile, threading
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
-from api_core import AUDIO_EXT, VIDEO_EXT, AudioEngine, Engine
+from api_core import AUDIO_EXT, VIDEO_EXT, AudioEngine, Engine, SyncEngine   # 23/12: tra ve audio v2c vi v4 khong dat dieu kien (c) cua test cuoi
 
 MAX_MB = 100
 app = FastAPI(title='Deepfake face detector', version='0.2')
-engine, audio_engine, lock = None, None, threading.Lock()
+engine, audio_engine, sync_engine, lock = None, None, None, threading.Lock()
 
 
 @app.on_event('startup')
 def _load():
-    global engine, audio_engine
+    global engine, audio_engine, sync_engine
     engine = Engine()
     audio_engine = AudioEngine()
+    sync_engine = SyncEngine()
 
 
 def _save_upload(file, default_suffix):
@@ -33,7 +34,8 @@ def demo_page():
 
 @app.get('/health')
 def health():
-    return {'status': 'ok', 'model_version': engine.version, 'audio_model_version': audio_engine.version}
+    return {'status': 'ok', 'model_version': engine.version, 'audio_model_version': audio_engine.version,
+            'sync_model_version': sync_engine.version}
 
 
 @app.post('/predict')
@@ -57,5 +59,18 @@ def predict_audio(file: UploadFile = File(...)):
                 return audio_engine.predict(path, ext)
             except (ValueError, RuntimeError) as e:  # sf.info nem RuntimeError (LibsndfileError) khi file hong
                 raise HTTPException(422, f'Khong doc duoc am thanh: {e}')
+    finally:
+        os.remove(path)
+
+
+@app.post('/predict_sync')
+def predict_sync(file: UploadFile = File(...)):
+    """The "Khop moi": do khop moi - giong (SyncNet), chi tham khao, khong doi ket luan."""
+    path, ext = _save_upload(file, '.mp4')
+    try:
+        if ext not in VIDEO_EXT:
+            raise HTTPException(415, f'Chi nhan video {sorted(VIDEO_EXT)}')
+        with lock:
+            return sync_engine.predict(path)
     finally:
         os.remove(path)

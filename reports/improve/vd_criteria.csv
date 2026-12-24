@@ -1,0 +1,12 @@
+cond,item,api,vd,ok
+a,"THB test 6 cong cu: bat >= 0,50",0.0544,0.9527,True
+a,"Test-A-enh: bat >= 0,70",0.3939,0.7803,True
+b,R1: bao nham tang <= 3 diem,0.0631,0.1441,False
+b,R2: bao nham tang <= 3 diem,0.045,0.0721,True
+b,Celeb-DF that: bao nham tang <= 3 diem,0.2,0.06,True
+b,SocialDF that: bao nham tang <= 3 diem,0.0044,0.053,False
+b,FF++ test that: bao nham tang <= 3 diem,0.0432,0.0072,True
+c,"AUC FF++ c23 test giam <= 0,01",0.9716,0.9645,True
+c,Test-A: bat giam <= 5 diem,0.9248,0.6241,False
+c,Test-B: bat giam <= 5 diem,0.7406,0.3797,False
+c,Test-C: bat giam <= 5 diem,0.8333,0.5303,False

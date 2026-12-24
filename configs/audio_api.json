@@ -1,0 +1,51 @@
+{
+ "checkpoints": [
+  "checkpoints_audio_v4_s42/best_mlp.pt",
+  "checkpoints_audio_v4_s43/best_mlp.pt",
+  "checkpoints_audio_v4_s44/best_mlp.pt"
+ ],
+ "layer": 4,
+ "combine": "mean logit 3 seed",
+ "T_label": 4.53901481628418,
+ "T_fpr5": 6.206526756286621,
+ "n_bona_fpr5": 5096,
+ "rule_label": "EER logit ensemble tren 5 tap val gop",
+ "rule_fpr5": "phan vi 95 bona fide ASVspoof dev sach + nhieu",
+ "val": {
+  "asv_dev": {
+   "n": 24844,
+   "gia": 22296,
+   "eer": 0.017907204282723268,
+   "fpr_T_fpr5": 0.03453689167974882,
+   "tpr_T_fpr5": 0.988697524219591
+  },
+  "asv_dev_aug": {
+   "n": 24844,
+   "gia": 22296,
+   "eer": 0.07411249048762505,
+   "fpr_T_fpr5": 0.06554160125588697,
+   "tpr_T_fpr5": 0.9154556871187657
+  },
+  "new_val": {
+   "n": 1600,
+   "gia": 600,
+   "eer": 0.037333333333333316,
+   "fpr_T_fpr5": 0.004,
+   "tpr_T_fpr5": 0.8683333333333333
+  },
+  "ds_val": {
+   "n": 1406,
+   "gia": 119,
+   "eer": 0.08242084712672951,
+   "fpr_T_fpr5": 0.003885003885003885,
+   "tpr_T_fpr5": 0.6050420168067226
+  },
+  "a5_sel": {
+   "n": 7718,
+   "gia": 3824,
+   "eer": 0.008162232745152409,
+   "fpr_T_fpr5": 0.0007704160246533128,
+   "tpr_T_fpr5": 0.9675732217573222
+  }
+ }
+}

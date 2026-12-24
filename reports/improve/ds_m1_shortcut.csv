@@ -1,0 +1,20 @@
+test,value
+AUC M1 (ghep 3 seed),0.9513
+AUC M1 s42,0.9466
+AUC M1 s43,0.9489
+AUC M1 s44,0.9313
+Spearman m1~jpeg_kb (that),-0.2341
+Spearman m1~jpeg_kb (gia),-0.0802
+"AUC M1 trong nhom jpeg_kb phan vi 1/5 (n=393, gia 223)",0.8819
+"AUC M1 trong nhom jpeg_kb phan vi 2/5 (n=392, gia 233)",0.9743
+"AUC M1 trong nhom jpeg_kb phan vi 3/5 (n=392, gia 194)",0.9632
+"AUC M1 trong nhom jpeg_kb phan vi 4/5 (n=392, gia 71)",0.9691
+"AUC M1 trong nhom jpeg_kb phan vi 5/5 (n=392, gia 86)",0.9596
+Spearman m1~sharp (that),-0.1126
+Spearman m1~sharp (gia),-0.0673
+"AUC M1 trong nhom sharp phan vi 1/5 (n=393, gia 236)",0.8868
+"AUC M1 trong nhom sharp phan vi 2/5 (n=392, gia 159)",0.9685
+"AUC M1 trong nhom sharp phan vi 3/5 (n=392, gia 153)",0.9676
+"AUC M1 trong nhom sharp phan vi 4/5 (n=392, gia 147)",0.9387
+"AUC M1 trong nhom sharp phan vi 5/5 (n=392, gia 112)",0.9611
+"AUC chi [jpeg_kb, sharp] (logistic, fit train)",0.6956

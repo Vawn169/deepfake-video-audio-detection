@@ -1,0 +1,22 @@
+{
+ "dat": false,
+ "dieu_kien": {
+  "dk1_df40_cmp": true,
+  "dk2_ngoai_df40": false,
+  "dk3_ds_val": true,
+  "dk4_ket_hop": false
+ },
+ "ket_hop_m1v2": {
+  "components": [
+   "m1v2"
+  ],
+  "T_vb": 0.8342501322428385,
+  "T_new": 2.5280413027404234,
+  "m3_candidate": true,
+  "n_video": 4535,
+  "n_khong_mat": 50,
+  "n_ref_real": 1154,
+  "api_vb_val": 0.916058394160584
+ },
+ "bat_ds_val": 0.5117719950433705
+}

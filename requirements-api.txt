@@ -8,3 +8,5 @@ uvicorn==0.54.0
 python-multipart==0.0.32
 transformers==5.20.2
 soundfile==0.14.0
+scipy==1.18.1
+python_speech_features==0.6

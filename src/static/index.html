@@ -3,108 +3,351 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kiểm tra Deepfake</title>
+<title>Phân tích Deepfake</title>
+<!-- 21/11 ban 2: bo cuc bang dieu khien cho may tinh (khung trai: file va tuy chon; ben phai: ket qua).
+     Giu nguyen id/class ma scripts/ui_test.py dung (#file #go #ver #vbody #abody #sbody .badge .spin img.cam svg.spark).
+     Khong tai gi tu mang (Docker chay offline). -->
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--fg:#1c2330;--muted:#5d6878;--line:#dfe3ea;--accent:#2f5bd3;
---bad:#c0392b;--bad-bg:#fdecea;--ok:#1e7d4f;--ok-bg:#e7f5ee;--unk:#8a6d00;--unk-bg:#fff6d6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--card:#1b2029;--fg:#e6e9ef;--muted:#9aa4b5;--line:#2c3340;--accent:#7a9cff;
---bad:#ff8a7a;--bad-bg:#3a1f1c;--ok:#6fd3a0;--ok-bg:#16301f;--unk:#e8c65a;--unk-bg:#352d10}}
-:root[data-theme="dark"]{--bg:#12151b;--card:#1b2029;--fg:#e6e9ef;--muted:#9aa4b5;--line:#2c3340;--accent:#7a9cff;
---bad:#ff8a7a;--bad-bg:#3a1f1c;--ok:#6fd3a0;--ok-bg:#16301f;--unk:#e8c65a;--unk-bg:#352d10}
+/* 23/11: phong cach theo thiet ke Stitch "Digital Forensic Intelligence Console" (nen navy, xanh da troi, cam = nghi ngo cao, xanh ngoc = khong thay dau hieu).
+   Chi doi giao dien; API, nguong, cach ket luan giu nguyen. Mac dinh toi; nut doi sang sang. */
+:root{
+  --bg:#0b1326;--panel:#131b2e;--card:#171f33;--fg:#dae2fd;--muted:#bec8d2;--faint:#88929b;--line:#2d3449;--soft:#0f1729;--soft2:#222a3d;
+  --accent:#0ea5e9;--accent-2:#38b6f0;--accent-bg:#11304a;--accent-fg:#89ceff;
+  --bad:#ffb95f;--bad-bg:#3a2a12;--ok:#4fdbc8;--ok-bg:#0f322e;--unk:#bec8d2;--unk-bg:#2a3245;
+  --nav:#060e20;--nav-fg:#dae2fd;--nav-muted:#88929b;--shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.25)}
+:root[data-theme="light"]{
+  --bg:#eef2f8;--panel:#ffffff;--card:#ffffff;--fg:#0f172a;--muted:#4b5668;--faint:#7b8596;--line:#d9e0eb;--soft:#f4f7fb;--soft2:#e7ecf4;
+  --accent:#0284c7;--accent-2:#0369a1;--accent-bg:#e0f2fe;--accent-fg:#0369a1;
+  --bad:#b45309;--bad-bg:#fdf0dc;--ok:#0f766e;--ok-bg:#dcf5f1;--unk:#5b6577;--unk-bg:#eceff4;
+  --nav:#0b1326;--nav-fg:#dae2fd;--nav-muted:#88929b;--shadow:0 1px 2px rgba(15,23,42,.05),0 6px 20px rgba(15,23,42,.06)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:860px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:22px;margin:0 0 4px}
-.sub{color:var(--muted);margin:0 0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
-.drop{border:2px dashed var(--line);border-radius:12px;padding:28px 16px;text-align:center;cursor:pointer;transition:border-color .15s}
-.drop:hover,.drop.over{border-color:var(--accent)}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:14.5px/1.55 "Be Vietnam Pro","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100vh}
+[hidden]{display:none!important}
+button{font-family:inherit}
+.muted{color:var(--muted)} .small{font-size:12.5px;color:var(--muted)} .err{color:#ffb4ab}
+:root[data-theme="light"] .err{color:#b42318}
+.mono{font-family:"JetBrains Mono","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;font-size:12.5px}
+
+/* ===== thanh dieu huong ===== */
+header.top{background:var(--nav);color:var(--nav-fg);height:58px;flex:none;position:sticky;top:0;z-index:10;border-bottom:1px solid #1d2638}
+header.top .in{height:100%;display:flex;align-items:center;gap:16px;padding:0 24px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:15.5px;letter-spacing:.2px}
+.brand small{display:block;font-weight:500;font-size:11.5px;color:var(--nav-muted);letter-spacing:.3px}
+.navsep{width:1px;height:26px;background:rgba(255,255,255,.12)}
+.crumb{color:var(--nav-muted);font-size:13px}
+.spacer{flex:1}
+.status{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--nav-muted);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;max-width:520px}
+.status .dot{width:8px;height:8px;border-radius:50%;background:#e9c75b;flex:none;box-shadow:0 0 0 3px rgba(233,199,91,.18)}
+.status.ok .dot{background:#4fd18f;box-shadow:0 0 0 3px rgba(79,209,143,.18)}
+.status.err .dot{background:#ff6b5b;box-shadow:0 0 0 3px rgba(255,107,91,.18)}
+.status span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{background:transparent;border:1px solid rgba(255,255,255,.14);color:var(--nav-fg);width:34px;height:34px;border-radius:9px;display:grid;place-items:center;cursor:pointer;padding:0}
+.iconbtn:hover{background:rgba(255,255,255,.07)}
+
+/* ===== bo cuc ung dung ===== */
+.app{flex:1;display:grid;grid-template-columns:400px minmax(0,1fr);min-height:0}
+aside.panel{background:var(--panel);border-right:1px solid var(--line);padding:22px 22px 28px;display:flex;flex-direction:column;gap:18px;position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto}
+.ptitle{font:600 11.5px/1.4 "JetBrains Mono",Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:var(--accent-fg);margin:0 0 9px}
+.drop{display:flex;align-items:center;gap:14px;border:1.5px dashed var(--line);border-radius:12px;padding:16px;cursor:pointer;background:var(--soft);transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-bg)}
 .drop input{display:none}
+.drop .up{width:44px;height:44px;border-radius:11px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent);flex:none}
 .drop b{color:var(--accent)}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
-label.chk{display:flex;gap:6px;align-items:center;color:var(--muted)}
-button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;font:inherit;cursor:pointer}
-button:disabled{opacity:.5;cursor:default}
-.fname{color:var(--muted);font-size:14px;word-break:break-all}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:680px){.grid{grid-template-columns:1fr}}
-h2{font-size:16px;margin:0 0 10px}
-.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:600;font-size:14px}
-.v-high_suspicion{background:var(--bad-bg);color:var(--bad)}
-.v-no_sign_detected{background:var(--ok-bg);color:var(--ok)}
+.filechip{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.filechip .fi{width:32px;height:32px;border-radius:8px;background:var(--accent-bg);color:var(--accent);display:grid;place-items:center;flex:none}
+.fname{font-size:13.5px;word-break:break-all;line-height:1.35}
+.preview video{display:block;width:100%;max-height:260px;background:#000;border-radius:10px}
+.preview audio{width:100%}
+.opts{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+label.chk{display:flex;gap:12px;align-items:center;padding:11px 14px;cursor:pointer;border-top:1px solid var(--line)}
+label.chk:first-child{border-top:0}
+label.chk:hover{background:var(--soft)}
+label.chk div{flex:1}
+label.chk b{display:block;font-size:13.5px;font-weight:600}
+label.chk span{font-size:12px;color:var(--muted)}
+label.chk input{appearance:none;-webkit-appearance:none;width:36px;height:20px;border-radius:999px;background:var(--soft2);border:1px solid var(--line);position:relative;cursor:pointer;flex:none;transition:background .15s;margin:0}
+label.chk input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+label.chk input:checked{background:var(--accent);border-color:var(--accent)}
+label.chk input:checked::after{transform:translateX(16px)}
+label.chk:has(input:disabled){opacity:.45;cursor:default}
+button.primary{width:100%;background:var(--accent);color:#fff;border:0;border-radius:11px;padding:13px 18px;font-weight:600;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 28%,transparent)}
+button.primary:hover{background:var(--accent-2)}
+button.primary:disabled{opacity:.42;cursor:default;box-shadow:none}
+.log{border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:10px 12px;min-height:44px;max-height:150px;overflow:auto}
+.log div{color:var(--muted);line-height:1.6}
+.log div b{color:var(--fg);font-weight:600}
+.pnote{font-size:12px;color:var(--muted);line-height:1.5;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+
+section.main{padding:26px 30px 36px;min-width:0}
+.mhead{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px}
+.mhead h1{font-size:22px;margin:0;letter-spacing:-.2px}
+.mhead p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:9px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.card > .hd{display:flex;align-items:center;gap:10px;padding:15px 20px;border-bottom:1px solid var(--line)}
+.card > .hd h2{font-size:15.5px;margin:0;font-weight:600}
+.card > .hd .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--accent-bg);color:var(--accent-fg);flex:none}
+.card > .hd .tagr{margin-left:auto}
+.card > .bd{padding:18px}
+
+/* trang trong */
+.empty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mod .bd{display:flex;flex-direction:column;gap:10px}
+.mod h3{margin:0;font-size:15px}
+.mod p{margin:0;color:var(--muted);font-size:13.5px}
+.mod dl{margin:4px 0 0}
+.flow{display:flex;align-items:center;gap:10px;margin-top:16px;padding:16px 18px;flex-wrap:wrap}
+.flow .st{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted)}
+.flow .st b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent-bg);color:var(--accent);font-size:12px}
+.flow .ar{color:var(--faint)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;padding:14px 18px}
+.legend div{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+
+/* ket qua */
+.rhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px}
+.rhead .fn{font-size:16px;font-weight:700;word-break:break-all}
+.rhead .meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin-top:3px}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.sum{padding:16px 20px;border-left:1px solid var(--line);position:relative}
+.sum:first-child{border-left:0}
+.sum::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--line)}
+.sum .t{font:600 11px/1.4 "JetBrains Mono",Consolas,monospace;text-transform:uppercase;letter-spacing:1px;color:var(--faint)}
+.sum .v{font-weight:700;font-size:19px;margin-top:3px}
+.sum .k{font-size:12.5px;color:var(--muted)}
+.sum.s-high_suspicion::before,.sum.s-poor_sync::before,.sum.s-err::before{background:var(--bad)}
+.sum.s-high_suspicion .v,.sum.s-poor_sync .v{color:var(--bad)}
+.sum.s-no_sign_detected::before,.sum.s-no_anomaly::before{background:var(--ok)}
+.sum.s-no_sign_detected .v,.sum.s-no_anomaly .v{color:var(--ok)}
+.sum.s-inconclusive::before{background:var(--unk)}
+.sum.s-inconclusive .v{color:var(--unk)}
+.sum.s-wait .v{color:var(--muted);font-weight:500}
+.sum.s-off{opacity:.5}
+.caveat{display:flex;gap:10px;align-items:flex-start;margin:14px 0 16px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:13px;color:var(--muted)}
+.caveat svg{flex:none;margin-top:2px;color:var(--unk)}
+.vgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:26px;align-items:start}
+.vtop{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px;align-items:end;margin-bottom:20px}
+.vtop dl{margin:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-weight:600;font-size:12.5px;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.v-high_suspicion,.v-poor_sync{background:var(--bad-bg);color:var(--bad)}
+.v-no_sign_detected,.v-no_anomaly{background:var(--ok-bg);color:var(--ok)}
 .v-inconclusive{background:var(--unk-bg);color:var(--unk)}
-.big{font-size:28px;font-weight:700;margin:10px 0 2px}
-.bar{position:relative;height:10px;background:var(--line);border-radius:5px;margin:8px 0 4px}
-.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}
-.bar s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg)}
-.small{font-size:13px;color:var(--muted)}
-dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:10px 0 0;font-size:13px}
-dt{color:var(--muted)}dd{margin:0;word-break:break-all}
-img.cam{width:100%;border-radius:8px;margin-top:10px}
-svg.spark{width:100%;height:70px;margin-top:8px}
-.err{color:var(--bad)}
-.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:r .8s linear infinite;vertical-align:-2px}
+.big{font-size:42px;font-weight:700;letter-spacing:-.8px;line-height:1.05;margin-top:14px;font-variant-numeric:tabular-nums}
+.card:has(.badge.v-high_suspicion) .big,.card:has(.badge.v-poor_sync) .big{color:var(--bad)}
+.card:has(.badge.v-no_sign_detected) .big,.card:has(.badge.v-no_anomaly) .big{color:var(--ok)}
+.big small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:6px}
+.bar{position:relative;height:9px;background:var(--soft2);border-radius:6px;margin:12px 0 4px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--accent)}
+.bar.hot i{background:linear-gradient(90deg,#d88a00,var(--bad))}
+.bar s{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--fg);border-radius:1px}
+.scale{display:flex;justify-content:space-between;font:11px/1.5 "JetBrains Mono",Consolas,monospace;color:var(--faint)}
+.lbl{font:600 11px/1.4 "JetBrains Mono",Consolas,monospace;text-transform:uppercase;letter-spacing:1px;color:var(--faint);margin:0 0 8px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:16px 0 0;font-size:12.5px}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+img.cam{display:block;width:100%;border-radius:10px;border:1px solid var(--line)}
+svg.spark{display:block;width:100%;height:auto;aspect-ratio:600/190;background:var(--soft);border-radius:10px;cursor:pointer}
+.camph{aspect-ratio:1;border-radius:10px;border:1px dashed var(--line);display:grid;place-items:center;color:var(--faint);font-size:12.5px;text-align:center;padding:16px}
+.tl{position:relative;height:30px;background:var(--soft);border:1px solid var(--line);border-radius:8px;margin-top:10px}
+.tl i{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--bad);border-radius:2px}
+.tl span{position:absolute;top:34px;transform:translateX(-50%);font-size:11.5px;color:var(--bad);white-space:nowrap;font-weight:600}
+details.tech{margin-top:16px}
+details.tech summary{cursor:pointer;padding:14px 18px;font-weight:600;font-size:14px;list-style:none;display:flex;align-items:center;gap:8px}
+details.tech summary::-webkit-details-marker{display:none}
+details.tech summary::before{content:"▸";color:var(--faint);transition:transform .15s}
+details.tech[open] summary::before{transform:rotate(90deg)}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{text-align:left;padding:9px 18px;border-top:1px solid var(--line);vertical-align:top}
+table.t th{color:var(--faint);font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;background:var(--soft)}
+.waiting{display:flex;align-items:center;gap:10px;color:var(--muted);padding:6px 0}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:r .8s linear infinite;flex:none}
 @keyframes r{to{transform:rotate(360deg)}}
-footer{color:var(--muted);font-size:13px;margin-top:8px}
+.fade{animation:fi .3s ease-out both}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+footer.foot{border-top:1px solid var(--line);color:var(--faint);font-size:12px;padding:14px 0 0;margin-top:28px;display:flex;gap:18px;flex-wrap:wrap}
+@media (max-width:1280px){.vgrid{grid-template-columns:minmax(0,1fr) 260px}}
+@media (max-width:640px){.crumb,.navsep,.brand small{display:none}.status{max-width:170px}header.top .in{padding:0 14px;gap:10px}}
+@media (max-width:1000px){.vtop{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside.panel{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}.empty,.grid2,.summary{grid-template-columns:1fr}.vgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<main>
-<h1>Kiểm tra video / âm thanh deepfake</h1>
-<p class="sub" id="ver">Đang kết nối API…</p>
-
-<div class="card">
-  <label class="drop" id="drop">
-    <input type="file" id="file" accept="video/*,audio/*,.wav,.flac,.mp4,.mov,.mkv,.webm,.avi">
-    <div><b>Chọn file</b> hoặc kéo thả vào đây</div>
-    <div class="small">Video (mp4, mov, webm…) hoặc âm thanh (wav, flac). Tối đa 100 MB. File chỉ xử lý trên máy này.</div>
-    <div class="fname" id="fname"></div>
-  </label>
-  <div class="row">
-    <label class="chk"><input type="checkbox" id="doVideo" checked> Kiểm tra hình (khuôn mặt)</label>
-    <label class="chk"><input type="checkbox" id="doAudio" checked> Kiểm tra giọng nói</label>
-    <label class="chk"><input type="checkbox" id="doCam" checked> Bản đồ nhiệt Grad-CAM</label>
-    <button id="go" disabled>Kiểm tra</button>
+<header class="top"><div class="in">
+  <div class="brand">
+    <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#0ea5e9"/><path d="M17 7l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11v-6l8-3z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="16" r="3.2" fill="none" stroke="#fff" stroke-width="2"/><path d="M19.4 18.4l2.6 2.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+    <div>Phân tích Deepfake<small>Video · Âm thanh · Khớp môi</small></div>
   </div>
-</div>
+  <div class="navsep"></div>
+  <div class="crumb">Đồ án chuyên ngành · HUTECH</div>
+  <div class="spacer"></div>
+  <div class="status" id="status"><i class="dot"></i><span id="ver">Đang kết nối API…</span></div>
+  <button class="iconbtn" id="theme" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div></header>
 
-<div class="grid" id="out" hidden>
-  <div class="card" id="vcard"><h2>Hình ảnh</h2><div id="vbody"></div></div>
-  <div class="card" id="acard"><h2>Âm thanh</h2><div id="abody"></div></div>
-</div>
+<div class="app">
+  <aside class="panel">
+    <div>
+      <p class="ptitle">1 · Chọn file</p>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="video/*,audio/*,.wav,.flac,.mp4,.mov,.mkv,.webm,.avi">
+        <div class="up"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></div>
+        <div><div><b>Chọn file</b> hoặc kéo thả vào đây</div><div class="small">mp4, mov, webm, mkv, avi, wav, flac · tối đa 100 MB</div></div>
+      </label>
+    </div>
+    <div class="filechip" id="chip" hidden>
+      <div class="fi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></div>
+      <div class="fname" id="fname"></div>
+    </div>
+    <div class="preview" id="preview" hidden>
+      <div id="player"></div>
+      <div class="small" style="margin-top:6px">Chỉ phát trên trình duyệt này, chưa gửi đi. Bấm vào biểu đồ khung hình để tua tới đó.</div>
+    </div>
+    <div>
+      <p class="ptitle">2 · Chọn phần phân tích</p>
+      <div class="opts">
+        <label class="chk"><div><b>Khuôn mặt</b><span>Kết hợp V-B + M1 + M2, 20 giây đầu</span></div><input type="checkbox" id="doVideo" checked></label>
+        <label class="chk"><div><b>Bản đồ nhiệt Grad-CAM</b><span>Vùng mô hình chú ý</span></div><input type="checkbox" id="doCam" checked></label>
+        <label class="chk"><div><b>Giọng nói</b><span>wav2vec2 + MLP (audio v2c), 4 giây tiếng</span></div><input type="checkbox" id="doAudio" checked></label>
+        <label class="chk"><div><b>Khớp môi</b><span>SyncNet, 20 giây đầu · khoảng 10 giây</span></div><input type="checkbox" id="doSync" checked></label>
+      </div>
+    </div>
+    <button class="primary" id="go" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Phân tích</button>
+    <div>
+      <p class="ptitle">Nhật ký</p>
+      <div class="log mono" id="log"><div>[--:--:--] Chờ chọn file…</div></div>
+    </div>
+    <div class="pnote">File chỉ xử lý trên máy này và không được lưu lại. Kết quả là bằng chứng tham khảo để con người xem xét, không thay thế giám định.</div>
+  </aside>
 
-<footer>
-  Ba mức kết luận: <b>Nghi ngờ cao</b> (điểm vượt ngưỡng báo nhầm 5% trên dữ liệu kiểm định),
-  <b>Không thấy dấu hiệu</b>, <b>Không kết luận được</b> (quá ít khuôn mặt, không có tiếng, hoặc quá ngắn).
-  Kết quả chỉ mang tính tham khảo, không phải kết luận pháp y. Cả hai nhánh bỏ sót nhiều deepfake thế hệ mới (video tạo bằng mô hình khuếch tán, giọng nhân bản ngoài các bộ dữ liệu đã học); "Không thấy dấu hiệu" không có nghĩa là file chắc chắn thật.
+  <section class="main">
+    <div class="mhead">
+      <div><h1 id="mtitle">Bảng phân tích</h1><p id="msub">Chọn một video hoặc file âm thanh ở khung bên trái rồi bấm Phân tích.</p></div>
+      <div class="spacer"></div>
+      <button class="btn" id="export" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Tải báo cáo (JSON)</button>
+    </div>
+
+    <div id="empty">
+      <div class="empty">
+        <div class="card mod"><div class="hd"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><h2>Khuôn mặt</h2></div>
+          <div class="bd"><p>Lấy đều 16 khung hình, cắt khuôn mặt, chấm bằng 3 mô hình rồi lấy trung bình. Kèm điểm từng khung hình và bản đồ nhiệt.</p>
+          <dl><dt>Học trên</dt><dd>FaceForensics++, video đổi mặt tự tạo</dd><dt>Ngưỡng</dt><dd>79,8% (báo nhầm 5% trên kiểm định)</dd></dl></div></div>
+        <div class="card mod"><div class="hd"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></span><h2>Giọng nói</h2></div>
+          <div class="bd"><p>Bỏ khoảng lặng, lấy 4 giây tiếng, trích đặc trưng wav2vec2 và chấm bằng một mạng nhỏ.</p>
+          <dl><dt>Học trên</dt><dd>ASVspoof 2019 LA, MAVOS-DD, LAV-DF</dd><dt>Ngưỡng</dt><dd>logit 7,42 (báo nhầm 5%)</dd></dl></div></div>
+        <div class="card mod"><div class="hd"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12c3-4 13-4 16 0-3 4-13 4-16 0z"/><path d="M4 12h16"/></svg></span><h2>Khớp môi</h2></div>
+          <div class="bd"><p>SyncNet đo chuyển động môi có khớp với tiếng nói không, và chỉ ra thời điểm khớp kém nhất. Chỉ để tham khảo.</p>
+          <dl><dt>Mô hình</dt><dd>SyncNet (VGG Oxford)</dd><dt>Ngưỡng</dt><dd>−5,20 (báo nhầm 5% trên kiểm định)</dd></dl></div></div>
+      </div>
+      <div class="card flow">
+        <div class="st"><b>1</b>Chọn file</div><span class="ar">→</span>
+        <div class="st"><b>2</b>Xem lại, chọn phần phân tích</div><span class="ar">→</span>
+        <div class="st"><b>3</b>Phân tích trên máy</div><span class="ar">→</span>
+        <div class="st"><b>4</b>Xem kết quả, tải báo cáo</div>
+      </div>
+      <div class="card legend">
+        <div><span class="badge v-high_suspicion">Nghi ngờ cao</span>điểm vượt ngưỡng báo nhầm 5%</div>
+        <div><span class="badge v-no_sign_detected">Không thấy dấu hiệu</span>dưới ngưỡng, không phải bằng chứng là thật</div>
+        <div><span class="badge v-inconclusive">Không kết luận được</span>thiếu khuôn mặt, tiếng hoặc quá ngắn</div>
+      </div>
+    </div>
+
+    <div id="out" hidden>
+      <div class="card">
+        <div class="rhead">
+          <div><div class="fn" id="rfile"></div><div class="meta" id="rmeta"></div></div>
+          <div class="small" id="elapsed"></div>
+        </div>
+        <div class="summary" id="summary"></div>
+      </div>
+      <div class="caveat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>
+        <div>Mỗi phần cho kết luận riêng, không gộp thành một kết luận chung. Các mô hình bỏ sót nhiều deepfake thế hệ mới (video người nói tạo từ ảnh, video tạo bằng mô hình khuếch tán); "Không thấy dấu hiệu" không có nghĩa là file chắc chắn thật.</div></div>
+
+      <div class="card fade" id="vcard"><div class="hd"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><h2>Khuôn mặt</h2><span class="tagr small" id="vtag"></span></div><div class="bd" id="vbody"></div></div>
+      <div class="grid2">
+        <div class="card fade" id="acard"><div class="hd"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></span><h2>Giọng nói</h2></div><div class="bd" id="abody"></div></div>
+        <div class="card fade" id="scard"><div class="hd"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12c3-4 13-4 16 0-3 4-13 4-16 0z"/><path d="M4 12h16"/></svg></span><h2>Khớp môi</h2><span class="tagr small">tham khảo</span></div><div class="bd" id="sbody"></div></div>
+      </div>
+      <details class="card tech" id="tech"><summary>Thông tin kỹ thuật</summary><table class="t" id="ttable"></table></details>
+    </div>
+<footer class="foot">
+  <span>Ba mức kết luận: Nghi ngờ cao · Không thấy dấu hiệu · Không kết luận được</span>
+  <span>Ngưỡng chọn trên dữ liệu kiểm định, không chỉnh trên dữ liệu test</span>
+  <span>Kết quả chỉ mang tính tham khảo, không phải kết luận pháp y</span>
 </footer>
-</main>
+  </section>
+</div>
+
+
 
 <script>
 const $ = id => document.getElementById(id);
-const VERDICT = {high_suspicion:'Nghi ngờ cao', no_sign_detected:'Không thấy dấu hiệu', inconclusive:'Không kết luận được'};
+const VERDICT = {high_suspicion:'Nghi ngờ cao', no_sign_detected:'Không thấy dấu hiệu', inconclusive:'Không kết luận được',
+  poor_sync:'Khớp kém bất thường', no_anomaly:'Không thấy bất thường'};
 const AUDIO_EXT = ['.wav','.flac'];
-const AUDIO_NOTE = 'Mô hình học trên ASVspoof 2019 LA, MAVOS-DD và LAV-DF. Ngưỡng được đặt dè dặt: ít báo nhầm giọng thật, nhưng bỏ sót nhiều giọng giả ngoài các bộ dữ liệu này. Chỉ mang tính tham khảo.';
+const AUDIO_NOTE = 'Mô hình học trên ASVspoof 2019 LA, MAVOS-DD và LAV-DF. Ngưỡng đặt dè dặt: ít báo nhầm giọng thật, nhưng bỏ sót nhiều giọng giả ngoài các bộ dữ liệu này.';
 const STATUS_MSG = {
   unreadable: 'Không đọc được hình từ file (file hỏng hoặc định dạng không hỗ trợ).',
-  no_reliable_face: 'Có dưới 4 frame có khuôn mặt rõ, không đủ để chấm điểm.',
+  no_reliable_face: 'Có dưới 4 khung hình thấy rõ khuôn mặt, không đủ để chấm điểm.',
   no_audio: 'File không có tiếng hoặc tiếng quá ngắn sau khi bỏ khoảng lặng, không chấm điểm.'
 };
+const SYNC_MSG = {
+  no_video: 'Không đọc được hình từ file.', short: 'Video quá ngắn (dưới 1 giây) để đo khớp môi.',
+  no_audio: 'File không có tiếng, không đo được khớp môi.', few_faces: 'Dưới một nửa số khung hình thấy rõ khuôn mặt, không đo được khớp môi.',
+  decode_mismatch: 'Lỗi khi đọc lại video, không đo được khớp môi.'
+};
+const SYNC_NOTE = 'Ngưỡng đặt sao cho 5% video thật bị báo khớp kém trên dữ liệu kiểm định, nhưng trên video mạng xã hội tỷ lệ báo nhầm khoảng 21%, và phần lớn video giả vẫn khớp môi bình thường. Cũng khớp kém khi có lồng tiếng, nhạc nền to hoặc người nói quay đi.';
 const HTTP_MSG = {413: 'File quá lớn (tối đa 100 MB).', 415: 'Định dạng file không được hỗ trợ.',
   422: 'Không đọc được âm thanh trong file (file hỏng hoặc định dạng không hỗ trợ).'};
-let file = null;
+const NAMES = {v:'Khuôn mặt', a:'Giọng nói', s:'Khớp môi'};
+let file = null, previewUrl = null, report = null, health = {};
+const num = (v, d=2) => v.toFixed(d).replace('.', ',');
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function log(msg){
+  const t = new Date().toTimeString().slice(0, 8), el = document.createElement('div');
+  el.innerHTML = `[${t}] ${msg}`; $('log').appendChild(el); $('log').scrollTop = 1e6;
+}
+
+(function(){
+  try { const t = localStorage.getItem('theme'); if(t) document.documentElement.dataset.theme = t; } catch(e) {}
+  $('theme').onclick = () => {
+    const cur = document.documentElement.dataset.theme || 'dark';
+    const nx = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = nx;
+    try { localStorage.setItem('theme', nx); } catch(e) {}
+  };
+})();
 
 fetch('health').then(r => r.json()).then(h => {
-  $('ver').textContent = `Mô hình hình: ${h.model_version} · Mô hình âm thanh: ${h.audio_model_version}`;
-}).catch(() => { $('ver').innerHTML = '<span class="err">Không kết nối được API.</span>'; });
+  health = h; $('status').classList.add('ok');
+  $('ver').textContent = `API sẵn sàng · ${h.model_version}`;
+  $('status').title = `Mô hình hình: ${h.model_version}\nMô hình âm thanh: ${h.audio_model_version}` + (h.sync_model_version ? `\nKhớp môi: ${h.sync_model_version}` : '');
+}).catch(() => { $('status').classList.add('err'); $('ver').innerHTML = 'Không kết nối được API.'; });
 
 function pick(f){
   if(!f) return;
-  file = f;
-  $('fname').textContent = `${f.name} (${(f.size/1048576).toFixed(1)} MB)`;
+  file = f; report = null;
+  $('fname').innerHTML = `<b>${esc(f.name)}</b><br><span class="small">${(f.size/1048576).toFixed(1)} MB · ${esc(f.type || 'không rõ định dạng')}</span>`;
+  $('chip').hidden = false;
   const isAudio = AUDIO_EXT.some(e => f.name.toLowerCase().endsWith(e));
   $('doVideo').checked = !isAudio; $('doVideo').disabled = isAudio;
+  $('doSync').checked = !isAudio; $('doSync').disabled = isAudio;
+  $('doCam').disabled = isAudio;
   $('go').disabled = false;
+  $('out').hidden = true; $('empty').hidden = false; $('export').hidden = true;
+  $('mtitle').textContent = 'Bảng phân tích'; $('msub').textContent = 'Đã chọn file. Xem lại ở khung bên trái rồi bấm Phân tích.';
+  log(`Đã chọn <b>${esc(f.name)}</b>`);
+  showPreview(f, isAudio);
+}
+function showPreview(f, isAudio){
+  if(previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = URL.createObjectURL(f);
+  const el = document.createElement(isAudio ? 'audio' : 'video');
+  el.controls = true; el.preload = 'metadata'; el.src = previewUrl; el.id = 'pv';
+  if(!isAudio){ el.playsInline = true; }
+  el.onerror = () => { $('player').innerHTML = '<p class="small">Trình duyệt không phát được định dạng này, nhưng vẫn có thể phân tích.</p>'; };
+  $('player').replaceChildren(el);
+  $('preview').hidden = false;
 }
 $('file').onchange = e => pick(e.target.files[0]);
 const drop = $('drop');
@@ -119,70 +362,167 @@ async function call(path){
   if(!r.ok) throw new Error(HTTP_MSG[r.status] || j.detail || `Lỗi máy chủ (HTTP ${r.status})`);
   return j;
 }
-
-function bar(value, thr, max){
+function bar(value, thr, max, hot){
   const p = v => Math.max(0, Math.min(100, v / max * 100));
-  return `<div class="bar"><i style="width:${p(value)}%"></i><s style="left:${p(thr)}%" title="Ngưỡng"></s></div>`;
+  return `<div class="bar${hot ? ' hot' : ''}"><i style="width:${p(value)}%"></i><s style="left:${p(thr)}%" title="Ngưỡng"></s></div>`;
 }
 function badge(v){ return `<span class="badge v-${v}">${VERDICT[v] || v}</span>`; }
-
+function sum(key, v, text, k){
+  const el = $('sum-' + key); if(!el) return;
+  el.className = 'sum s-' + v;
+  el.querySelector('.v').innerHTML = text || VERDICT[v] || v;
+  el.querySelector('.k').innerHTML = k || '';
+}
+function seek(k){
+  const v = $('pv'); if(!v || !isFinite(v.duration)) return;
+  const f = report.video && report.video.frame_scores && report.video.frame_scores[k];
+  v.currentTime = f && f.time_s != null ? Math.min(f.time_s, v.duration) : k / 15 * v.duration; v.scrollIntoView({block:'nearest'});
+}
 function spark(scores, thr){
-  const w = 400, h = 70, n = scores.length;
-  const x = i => n > 1 ? i / (n - 1) * (w - 8) + 4 : w / 2;
-  const y = v => h - 4 - v * (h - 8);
+  const w = 600, h = 190, L = 34, R = 10, T = 12, B = 24, n = scores.length;
+  const x = i => n > 1 ? L + i / (n - 1) * (w - L - R) : (L + w - R) / 2;
+  const y = v => T + (1 - v) * (h - T - B);
   const pts = scores.map((s, i) => `${x(i).toFixed(1)},${y(s.prob_fake).toFixed(1)}`).join(' ');
-  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-    <line x1="0" x2="${w}" y1="${y(thr)}" y2="${y(thr)}" stroke="currentColor" stroke-dasharray="4 4" opacity=".5"/>
-    <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2"/>
-    ${scores.map((s, i) => `<circle cx="${x(i)}" cy="${y(s.prob_fake)}" r="2.5" fill="var(--accent)"><title>Frame ${s.frame}: ${s.prob_fake}</title></circle>`).join('')}
-  </svg><div class="small">Xác suất giả theo từng frame (nét đứt = ngưỡng)</div>`;
+  const area = `${x(0)},${y(0)} ${pts} ${x(n - 1)},${y(0)}`;
+  const grid = [0, .25, .5, .75, 1].map(g => `<line x1="${L}" x2="${w - R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(g) + 4}" text-anchor="end" font-size="10" fill="var(--faint)">${g * 100}%</text>`).join('');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-label="Xác suất giả theo từng khung hình">
+    ${grid}
+    <rect x="${L}" y="${T}" width="${w - L - R}" height="${y(thr) - T}" fill="var(--bad)" opacity=".06"/>
+    <line x1="${L}" x2="${w - R}" y1="${y(thr)}" y2="${y(thr)}" stroke="var(--bad)" stroke-dasharray="5 4" opacity=".8"/>
+    <polygon points="${area}" fill="var(--accent)" opacity=".10"/>
+    <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>
+    ${scores.map((s, i) => `<circle cx="${x(i)}" cy="${y(s.prob_fake)}" r="4" fill="${s.prob_fake >= thr ? 'var(--bad)' : 'var(--accent)'}" stroke="var(--card)" stroke-width="1.5" onclick="seek(${s.frame})"><title>Khung hình ${s.frame + 1}/16: ${(s.prob_fake * 100).toFixed(1)}%</title></circle>`).join('')}
+    <text x="${L}" y="${h - 7}" font-size="10" fill="var(--faint)">đầu video</text><text x="${w - R}" y="${h - 7}" font-size="10" fill="var(--faint)" text-anchor="end">cuối video</text>
+  </svg>`;
 }
-
 function showVideo(j){
-  let h = badge(j.verdict);
+  report.video = j;
+  let left = badge(j.verdict), mid = '', right = '';
   if(j.status === 'ok'){
-    h += `<div class="big">${(j.score*100).toFixed(1)}%</div><div class="small">điểm giả trung bình · ngưỡng ${(j.threshold_fpr5*100).toFixed(1)}%</div>`;
-    h += bar(j.score, j.threshold_fpr5, 1);
-    if(j.frame_scores) h += spark(j.frame_scores, j.threshold_fpr5);
-    if(j.heatmap_jpeg_base64) h += `<img class="cam" alt="Grad-CAM" src="data:image/jpeg;base64,${j.heatmap_jpeg_base64}"><div class="small">Grad-CAM trên frame nghi ngờ nhất (frame ${j.best_frame}): vùng đỏ là nơi mô hình chú ý.</div>`;
+    const hot = j.score >= j.threshold_fpr5;
+    const over = j.frame_scores ? j.frame_scores.filter(s => s.prob_fake >= j.threshold_fpr5).length : 0;
+    left += `<div class="big">${num(j.score * 100, 1)}%<small>điểm giả</small></div>` + bar(j.score, j.threshold_fpr5, 1, hot) +
+      `<div class="scale"><span>0%</span><span>ngưỡng ${num(j.threshold_fpr5 * 100, 1)}%</span><span>100%</span></div>`;
+    if(j.combo){
+      const c = j.combo, by = c.triggered_by.length ? c.triggered_by.map(t => t === 'vb' ? 'V-B' : 'M1 + M2').join(', ') : 'không thành phần nào';
+      left += `<div class="small" style="margin-top:8px">V-B (tráo mặt): ${num(c.vb * 100, 1)}% · ngưỡng ${num(c.T_vb * 100, 1)}%<br>` +
+        `M1 + M2 (DeepSpeak): ${num(c.new_score, 2)} · ngưỡng ${num(c.T_new, 2)}<br>Vượt ngưỡng: ${by}</div>`;
+    }
+    if(j.frame_scores){
+      mid = `<p class="lbl">Theo từng khung hình · ${over}/${j.frame_scores.length} vượt ngưỡng</p>` + spark(j.frame_scores, j.threshold_fpr5) +
+        `<div class="small" style="margin-top:6px">Vùng cam nhạt phía trên nét đứt là vượt ngưỡng. Bấm vào một điểm để tua video tới khung hình đó.</div>`;
+    }
+    right = `<p class="lbl">Bản đồ nhiệt Grad-CAM</p>` + (j.heatmap_jpeg_base64
+      ? `<img class="cam" alt="Grad-CAM" src="data:image/jpeg;base64,${j.heatmap_jpeg_base64}"><div class="small" style="margin-top:6px">Khung hình nghi ngờ nhất (${j.best_frame + 1}/16). Xanh tím: không có dấu hiệu; vàng/đỏ: dấu hiệu giả mạnh. ` +
+        (j.verdict === 'high_suspicion' ? 'Vùng vàng/đỏ là nơi mô hình thấy dấu hiệu giả.' : 'Toàn ảnh xanh tím không phải bằng chứng chắc chắn file là thật.') + `</div>`
+      : `<div class="camph">Đã tắt bản đồ nhiệt ở khung bên trái</div>`);
+    sum('v', j.verdict, null, `${num(j.score * 100, 1)}% · ngưỡng ${num(j.threshold_fpr5 * 100, 1)}%`);
+    $('vtag').textContent = `${j.frames_used} khung hình · 20 giây đầu`;
   } else {
-    h += `<p>${STATUS_MSG[j.status] || j.note || ''}</p>`;
+    left += `<p>${STATUS_MSG[j.status] || j.note || ''}</p>`;
+    sum('v', j.verdict, null, STATUS_MSG[j.status] ? 'không chấm được' : '');
   }
-  h += `<dl><dt>Frame đọc</dt><dd>${j.frames_read}</dd><dt>Frame có mặt</dt><dd>${j.frames_used} / ${j.frames_with_detection}</dd>
-        <dt>Thời gian</dt><dd>${j.processing_seconds} s</dd><dt>Mô hình</dt><dd>${j.model_version}</dd></dl>`;
-  $('vbody').innerHTML = h;
+  const dl = `<dl><dt>Khung hình đọc</dt><dd>${j.frames_read}</dd><dt>Lần thấy mặt</dt><dd>${j.frames_with_detection}</dd><dt>Thời gian</dt><dd>${j.processing_seconds} s</dd></dl>`;
+  $('vbody').innerHTML = j.status === 'ok' ? `<div class="vgrid"><div><div class="vtop"><div>${left}</div>${dl}</div>${mid}</div><div class="camcol">${right}</div></div>` : left + dl;
+  log(`Khuôn mặt: <b>${VERDICT[j.verdict]}</b>`);
 }
-
 function showAudio(j){
+  report.audio = j;
   let h = badge(j.verdict);
   if(j.status === 'ok'){
-    const thr = j.threshold_logit_fpr5, num = v => v.toFixed(2).replace('.', ',');
-    h += `<div class="big">${num(j.logit)}</div><div class="small">điểm giọng giả · ngưỡng nghi ngờ cao ${num(thr)} (${j.logit >= thr ? 'vượt' : 'dưới'} ngưỡng ${num(Math.abs(j.logit - thr))})</div>`;
-    const lo = -20, hi = 20;
-    h += bar(Math.max(lo, Math.min(hi, j.logit)) - lo, thr - lo, hi - lo);
-    h += `<div class="small">Điểm là đầu ra thô của mô hình (logit), không phải xác suất. Chỉ khi vượt vạch ngưỡng mới kết luận nghi ngờ cao.</div>`;
+    const thr = j.threshold_logit_fpr5, lo = -20, hi = 20, hot = j.logit >= thr;
+    h += `<div class="big">${num(j.logit)}<small>điểm giọng giả (logit)</small></div>` + bar(Math.max(lo, Math.min(hi, j.logit)) - lo, thr - lo, hi - lo, hot) +
+      `<div class="scale"><span>−20 · giống thật</span><span>ngưỡng ${num(thr)}</span><span>+20 · giống giả</span></div>`;
+    h += `<p class="small" style="margin:10px 0 0">${hot ? 'Vượt' : 'Dưới'} ngưỡng ${num(Math.abs(j.logit - thr))}. Điểm là đầu ra thô của mô hình, không phải xác suất.</p>`;
+    sum('a', j.verdict, null, `logit ${num(j.logit)} · ngưỡng ${num(thr)}`);
   } else {
     h += `<p>${STATUS_MSG[j.status] || j.note || ''}</p>`;
+    sum('a', j.verdict, null, 'không chấm được');
   }
-  h += `<dl><dt>Giây âm thanh</dt><dd>${j.audio_seconds_used}</dd><dt>Nguồn</dt><dd>${j.source}${j.silence_trimmed ? ', đã cắt im lặng' : ''}</dd>
-        <dt>Thời gian</dt><dd>${j.processing_seconds} s</dd><dt>Mô hình</dt><dd>${j.model_version}</dd></dl>`;
-  if(j.status === 'ok') h += `<p class="small">${AUDIO_NOTE}</p>`;
+  h += `<dl><dt>Giây âm thanh</dt><dd>${j.audio_seconds_used}</dd><dt>Nguồn</dt><dd>${j.source}${j.silence_trimmed ? ', đã cắt im lặng' : ''}</dd><dt>Thời gian</dt><dd>${j.processing_seconds} s</dd></dl>`;
+  if(j.status === 'ok') h += `<p class="small" style="margin:12px 0 0">${AUDIO_NOTE}</p>`;
   $('abody').innerHTML = h;
+  log(`Giọng nói: <b>${VERDICT[j.verdict]}</b>`);
 }
-
+function showSync(j){
+  report.sync = j;
+  let h = badge(j.verdict);
+  if(j.status === 'ok'){
+    const lo = -10, hi = 10, hot = j.fconf_min <= j.threshold;
+    const m = Math.floor(j.worst_time_s / 60), sec = (j.worst_time_s % 60).toFixed(1).replace('.', ',');
+    const dur = j.frames / 25, pos = Math.max(0, Math.min(100, j.worst_time_s / dur * 100));
+    h += `<div class="big">${num(j.fconf_min)}<small>độ khớp thấp nhất</small></div>` + bar(Math.max(lo, Math.min(hi, j.fconf_min)) - lo, j.threshold - lo, hi - lo, hot) +
+      `<div class="scale"><span>−10 · lệch</span><span>ngưỡng ${num(j.threshold)}</span><span>+10 · khớp</span></div>`;
+    h += `<p class="lbl" style="margin-top:16px">Thời điểm khớp kém nhất trong ${num(dur, 1)} giây đã đo</p><div class="tl"><i style="left:${pos}%"></i><span style="left:${pos}%">${m}:${sec.padStart(4, '0')}</span></div><div style="height:18px"></div>`;
+    sum('s', j.verdict, null, `${num(j.fconf_min)} · ngưỡng ${num(j.threshold)}`);
+  } else {
+    h += `<p>${SYNC_MSG[j.status] || ''}</p>`;
+    sum('s', j.verdict, null, 'không đo được');
+  }
+  h += `<dl>${j.status === 'ok' ? `<dt>Khung hình đo</dt><dd>${j.frames}</dd><dt>Có khuôn mặt</dt><dd>${(j.face_fraction * 100).toFixed(0)}%</dd><dt>Độ lệch tốt nhất</dt><dd>${j.offset_frames} khung hình</dd>` : ''}<dt>Thời gian</dt><dd>${j.processing_seconds} s</dd></dl>`;
+  h += `<p class="small" style="margin:12px 0 0">${SYNC_NOTE}</p>`;
+  $('sbody').innerHTML = h;
+  log(`Khớp môi: <b>${VERDICT[j.verdict]}</b>`);
+}
+function fail(key, body, e){
+  $(body).innerHTML = `<p class="err">Lỗi: ${esc(e.message)}</p>`;
+  const el = $('sum-' + key); if(el){ el.className = 'sum s-err'; el.querySelector('.v').innerHTML = '<span class="err">Lỗi</span>'; }
+  log(`<span class="err">${NAMES[key]}: lỗi ${esc(e.message)}</span>`);
+}
+function techTable(){
+  const rows = [['Phần', 'Mô hình', 'Ngưỡng nghi ngờ cao', 'Thời gian']];
+  if(report.video) rows.push(['Khuôn mặt', report.video.model_version, report.video.threshold_fpr5 ?? '—', `${report.video.processing_seconds} s`]);
+  if(report.audio) rows.push(['Giọng nói', report.audio.model_version, report.audio.threshold_logit_fpr5 ?? '—', `${report.audio.processing_seconds} s`]);
+  if(report.sync) rows.push(['Khớp môi', report.sync.model_version, report.sync.threshold, `${report.sync.processing_seconds} s`]);
+  rows.push(['SHA-256 của file', report.sha256 || '—', '', '']);
+  $('ttable').innerHTML = rows.map((r, i) => `<tr>${r.map(c => i ? `<td class="${c === report.sha256 ? 'mono' : ''}">${esc(c)}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('');
+}
+async function sha256(f){
+  try { const b = await crypto.subtle.digest('SHA-256', await f.arrayBuffer()); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  catch(e) { return null; }
+}
+$('export').onclick = () => {
+  if(!report) return;
+  const blob = new Blob([JSON.stringify(report, (k, v) => k === 'heatmap_jpeg_base64' ? undefined : v, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `bao_cao_${file.name.replace(/\.[^.]+$/, '')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
 $('go').onclick = async () => {
   const dv = $('doVideo').checked && !$('doVideo').disabled, da = $('doAudio').checked;
-  if(!dv && !da) return;
-  $('go').disabled = true; $('out').hidden = false;
-  $('vcard').hidden = !dv; $('acard').hidden = !da;
-  const wait = '<span class="spin"></span> Đang xử lý…';
+  const ds = $('doSync').checked && !$('doSync').disabled;
+  if(!dv && !da && !ds) return;
+  $('go').disabled = true; $('empty').hidden = true; $('out').hidden = false; $('export').hidden = true;
+  $('vcard').hidden = !dv; $('acard').hidden = !da; $('scard').hidden = !ds;
+  const started = new Date();
+  report = {file: file.name, size_bytes: file.size, analysed_at: started.toISOString(), api: health};
+  $('mtitle').textContent = 'Kết quả phân tích'; $('msub').textContent = 'Mỗi phần chấm riêng bằng mô hình riêng.';
+  $('rfile').textContent = file.name;
+  $('rmeta').innerHTML = `<span>${(file.size/1048576).toFixed(1)} MB</span><span>${started.toLocaleString('vi-VN')}</span><span id="rhash">SHA-256: đang tính…</span>`;
+  $('summary').innerHTML = ['v', 'a', 's'].map(k => {
+    const on = {v: dv, a: da, s: ds}[k];
+    return `<div class="sum ${on ? 's-wait' : 's-off'}" id="sum-${k}"><div class="t">${NAMES[k]}</div><div class="v">${on ? 'Đang xử lý…' : 'Không chọn'}</div><div class="k"></div></div>`;
+  }).join('');
+  const wait = '<div class="waiting"><span class="spin"></span> Đang xử lý…</div>';
   if(dv) $('vbody').innerHTML = wait;
   if(da) $('abody').innerHTML = wait;
+  if(ds) $('sbody').innerHTML = wait;
+  $('vtag').textContent = '';
+  log(`Bắt đầu phân tích (${[dv && 'khuôn mặt', da && 'giọng nói', ds && 'khớp môi'].filter(Boolean).join(', ')})`);
+  const t0 = performance.now();
+  const tick = setInterval(() => { $('elapsed').textContent = `Đang chạy ${((performance.now() - t0)/1000).toFixed(0)} giây…`; }, 500);
+  const hashing = sha256(file).then(h => { report.sha256 = h; const el = $('rhash'); if(el) el.textContent = h ? `SHA-256: ${h.slice(0, 16)}…` : 'SHA-256: không tính được'; });
   const cam = $('doCam').checked;
   const jobs = [];
-  if(dv) jobs.push(call(`predict?heatmap=${cam}`).then(showVideo).catch(e => $('vbody').innerHTML = `<p class="err">Lỗi: ${e.message}</p>`));
-  if(da) jobs.push(call('predict_audio').then(showAudio).catch(e => $('abody').innerHTML = `<p class="err">Lỗi: ${e.message}</p>`));
-  await Promise.all(jobs);
+  if(dv) jobs.push(call(`predict?heatmap=${cam}`).then(showVideo).catch(e => fail('v', 'vbody', e)));
+  if(da) jobs.push(call('predict_audio').then(showAudio).catch(e => fail('a', 'abody', e)));
+  if(ds) jobs.push(call('predict_sync').then(showSync).catch(e => fail('s', 'sbody', e)));
+  await Promise.all(jobs); await hashing;
+  clearInterval(tick);
+  const secs = ((performance.now() - t0)/1000).toFixed(1);
+  report.total_seconds = Number(secs);
+  $('elapsed').textContent = `Hoàn tất sau ${secs.replace('.', ',')} giây`;
+  log(`Hoàn tất sau ${secs.replace('.', ',')} giây`);
+  techTable(); $('export').hidden = false;
   $('go').disabled = false;
 };
 </script>

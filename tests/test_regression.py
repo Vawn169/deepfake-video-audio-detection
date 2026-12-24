@@ -7,11 +7,12 @@ from conftest import ROOT, needs_models
 pytestmark = needs_models
 
 FF = os.path.join(ROOT, 'data', 'ff')
-VIDEO_CASES = [  # diem API cua vb_s44 (16/11; aug_s44 cu: 0.072, 0.0303, 0.9999). 186, 280_249 trung diem offline;
-    # 862: API loc landmark con 7/16 frame nen khac offline (0.691)
-    ('original_sequences/youtube/c23/videos/862.mp4', 0.5309),
-    ('original_sequences/youtube/c23/videos/186.mp4', 0.0017),
-    ('manipulated_sequences/FaceSwap/c23/videos/280_249.mp4', 0.9976),
+VIDEO_CASES = [  # 23/12: cap nhat 862, 186 theo tien xu ly 20 s x 25 fps cua API tu 9/12 (commit 2a7cb5d; cu 0.5609, 0.0225; offline 16 frame cua 862: 0.7685)
+    # diem API ensemble vb_s42/43/44 (19/11; vb_s44 cu: 0.5309, 0.0017, 0.9976). 186, 280_249 trung diem offline
+    # (/mnt/d/seg_scores ffpp_test, trung binh 3 seed tren 16 frame); 862: API loc landmark con 7/16 frame nen khac offline (0.7685)
+    ('original_sequences/youtube/c23/videos/862.mp4', 0.7960),
+    ('original_sequences/youtube/c23/videos/186.mp4', 0.0053),
+    ('manipulated_sequences/FaceSwap/c23/videos/280_249.mp4', 0.9991),
 ]
 LA_EVAL = os.path.join(ROOT, 'data', 'asvspoof2019_LA', 'LA', 'ASVspoof2019_LA_eval', 'flac')
 AUDIO_CASES = [  # logit cua checkpoint audio_v2c_s44, tinh offline float32 tren CPU (reports/api_parity_audio_v2c.log, 17/11; v2b_s43 cu: -7.7271, 18.4858, -16.1579)

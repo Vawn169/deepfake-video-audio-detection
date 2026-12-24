@@ -26,6 +26,23 @@ def source_frame(vid, dst):
         yield frac
 
 
+def clip16(vid, dst):
+    """V-D: 16 frame lay deu (chi so int(i*(n-1)/15), nhu preprocess.process_video), ma hoa H.264 khong mat mat (crf 0, yuv444p), 25 fps."""
+    import cv2
+    cap = cv2.VideoCapture(vid); n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)); w = None
+    for k in range(16):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(k * (n - 1) / 15)); ok, fr = cap.read()
+        if not ok:
+            continue
+        if w is None:
+            h, ww = fr.shape[:2]
+            w = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{ww}x{h}', '-r', '25', '-i', 'pipe:0',
+                                  '-c:v', 'libx264', '-crf', '0', '-preset', 'veryfast', '-pix_fmt', 'yuv444p', dst], stdin=subprocess.PIPE)
+        w.stdin.write(fr.tobytes())
+    cap.release(); w.stdin.close(); w.wait()
+    return dst
+
+
 def run_ff(model, src_img, target, out_raw, extra, temp_dir):
     cmd = [FF_PY, 'facefusion.py', 'headless-run', '--processors', *extra.get('processors', ['face_swapper']),
            '--face-swapper-model', model, '-s', src_img, '-t', target, '-o', out_raw,
@@ -40,13 +57,14 @@ def main():
     ap.add_argument('--split', required=True, choices=['train', 'val', 'test'])
     ap.add_argument('--out', required=True)
     ap.add_argument('--limit', type=int, default=0, help='so video toi da (0 = tat ca)')
-    ap.add_argument('--enhance', action='store_true', help='them face_enhancer gfpgan_1.4 (chi Test-A-enh)')
+    ap.add_argument('--enhance', action='store_true', help='them face_enhancer gfpgan_1.4 (Test-A-enh; V-D train/val)')
+    ap.add_argument('--clip16', action='store_true', help='V-D (protocol 21/11): dich = clip 16 frame lay deu, ma hoa khong mat mat')
     a = ap.parse_args()
     pairs = json.load(open(os.path.join(ROOT, 'configs', 'splits', f'{a.split}.json')))
     jobs = [(x, y) for p, q in pairs for x, y in ((p, q), (q, p))]
     if a.limit:
         jobs = jobs[:a.limit]
-    tag = a.model + ('_gfpgan' if a.enhance else '')
+    tag = a.model + ('_gfpgan' if a.enhance else '') + ('_clip16' if a.clip16 else '')
     odir = os.path.join(a.out, tag, a.split); tmp = os.path.join(a.out, 'tmp'); os.makedirs(odir, exist_ok=True); os.makedirs(tmp, exist_ok=True)
     extra = {'processors': ['face_swapper', 'face_enhancer'], 'args': ['--face-enhancer-model', 'gfpgan_1.4']} if a.enhance else {}
     log = os.path.join(a.out, f'{tag}_{a.split}_log.csv'); new = not os.path.exists(log)
@@ -60,7 +78,8 @@ def main():
                 continue
             t0 = time.time(); src_img = os.path.join(tmp, 'src.jpg'); raw = os.path.join(tmp, 'raw.mp4'); ok, note, frac = False, '', None
             for frac in source_frame(os.path.join(FF_REAL, s + '.mp4'), src_img):
-                ok, note = run_ff(a.model, src_img, os.path.join(FF_REAL, t + '.mp4'), raw, extra, '/tmp/faceswap_ff')   # tam tren o C: o D cham gap doi (do 10/11), chi ~1 GB moi luc
+                tgt = clip16(os.path.join(FF_REAL, t + '.mp4'), os.path.join(tmp, 'clip16.mp4')) if a.clip16 else os.path.join(FF_REAL, t + '.mp4')
+                ok, note = run_ff(a.model, src_img, tgt, raw, extra, '/tmp/faceswap_ff')   # tam tren o C: o D cham gap doi (do 10/11), chi ~1 GB moi luc
                 if ok:
                     break
             frames = ''

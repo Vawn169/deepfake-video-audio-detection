@@ -1,12 +1,35 @@
 # Deepfake Video and Audio Detection
 
-Undergraduate thesis project: a deepfake detector with a **video branch** (face crops + EfficientNet-B0) and an **audio branch** (frozen wav2vec2-base features + small MLP), evaluated with a protocol that was frozen before any test results were seen (and amended, with dates and reasons, whenever later experiments were added), and served through a FastAPI/Docker demo.
+Undergraduate thesis project: a deepfake detector with a **face branch** (V-B and M1: EfficientNet-B0; M2: R(2+1)D-18 on the mouth region), a **voice branch** (frozen wav2vec2-base features + small MLP) and a reference-only **lip-sync check** (SyncNet), evaluated with a protocol that was frozen before any test results were seen (and amended, with dates and reasons, whenever later experiments were added), and served through a FastAPI/Docker demo.
 
 The evaluation protocol, every amendment to it, and the reasons for each change are in [`docs/protocol.md`](docs/protocol.md). Each test set is evaluated once per checkpoint; the log is [`reports/eval_ledger.csv`](reports/eval_ledger.csv).
 
-## Results
+## Final test (23 December 2026)
 
-All numbers are measured; mean ± sample SD over seeds 42/43/44 unless a single checkpoint is named. The longer write-up (Vietnamese) is [`docs/BAO_CAO_v2_draft.md`](docs/BAO_CAO_v2_draft.md).
+Run once, with the conditions written down beforehand, on the DeepSpeak v2 test split: 3,285 videos (1,422 fake, 1,863 real) of 56 people who do not appear in training or validation. Protocols: [`docs/protocol_test_cuoi.md`](docs/protocol_test_cuoi.md) (face) and [`docs/protocol_test_cuoi_audio.md`](docs/protocol_test_cuoi_audio.md) (voice). Aggregate results: [`reports/final/ket_qua.json`](reports/final/ket_qua.json).
+
+**Face: passed.** The API flags a video when V-B or the mean of standardised M1 and M2 scores passes its threshold (`configs/combo_api.json`).
+
+| | Previous API (V-B only) | Current API (V-B + M1 + M2) | Difference [95% CI, bootstrap over people] |
+|---|---|---|---|
+| Fake videos detected | 37.8% | **67.8%** | +30.0 points [+22.3; +37.9] |
+| Real videos flagged (false alarm) | 16.6% | **13.9%** | −2.7 points [−4.4; −1.3] |
+
+Detection by tool (current API): diff2lip 90.1%, latentsync 82.3%, facefusion 62.4%, memo 62.2%, hellomeme 60.4%, liveportrait 52.0%.
+
+**Voice: not passed.** Audio v4 had to meet all three conditions to replace v2c. It failed the third one, so the API stays on v2c.
+
+| Condition | v2c (in use) | v4 | Met |
+|---|---|---|---|
+| (a) Commercial TTS detected on DeepSpeak test: at least +10 points | 2.9% | 48.9% | Yes |
+| (b) False alarm on real voices (R1 / R2 / DeepSpeak): at most +3 points each | 3.4% / 6.7% / 4.5% | 1.3% / 5.4% / 0.3% | Yes |
+| (c) In-the-Wild EER: at most +1 point | 19.88% | 22.42% | **No** (+2.54) |
+
+What this does not show: the six tools in the test set were also in the training data, so the result covers new people, not new tools. The test set had been scored once before with the previous system to get a starting point; it was not used to choose anything. 258 of the 259 false alarms come from V-B, and they fall on 18 of the 56 people.
+
+## Earlier results
+
+All numbers are measured; mean ± sample SD over seeds 42/43/44 unless a single checkpoint is named. An older write-up (Vietnamese, November) is [`docs/BAO_CAO_v2_draft.md`](docs/BAO_CAO_v2_draft.md).
 
 ### Video models
 
@@ -15,9 +38,11 @@ All numbers are measured; mean ± sample SD over seeds 42/43/44 unless a single 
 | Baseline | FaceForensics++ c23 (official splits), 16 frames per video, MediaPipe face crops |
 | Aug | Baseline + compression augmentation |
 | V-A | Aug + social-media degradation |
-| V-B | V-A data + face swaps made between FF++ identities with inswapper and simswap (`configs/manifest_vb.csv`) — **used by the API (seed 44)** |
+| V-B | V-A data + face swaps made between FF++ identities with inswapper and simswap (`configs/manifest_vb.csv`) — **used by the API (mean of 3 seeds), together with M1 and M2** |
 | V-SBI | V-B + Self-Blended Images (negative result) |
 | V-C | V-B + MAVOS-DD train and LAV-DF train subsets |
+| M1 | EfficientNet-B0 on DeepSpeak v2 train + real FF++ c23 frames — **used by the API** |
+| M2 | R(2+1)D-18 on 16-frame clips of the lower half of the face, DeepSpeak v2 train — **used by the API** |
 
 Thresholds are chosen on FF++ validation and never re-chosen on a test set. V-A, V-SBI and V-C were designed after some test sets had been seen; this is recorded in the protocol, and their numbers on those sets are reported only.
 
@@ -59,7 +84,7 @@ MAVOS-DD test (6,800 videos, 8 languages), AV-Deepfake1M validation subset (6,00
 
 | Model | MAVOS-DD | AV-Deepfake1M | LAV-DF | SocialDF |
 |---|---|---|---|---|
-| Video V-B (API) | 0.512 ± 0.008 | 0.568 ± 0.006 | 0.449 ± 0.008 | 0.651 ± 0.017 |
+| Video V-B | 0.512 ± 0.008 | 0.568 ± 0.006 | 0.449 ± 0.008 | 0.651 ± 0.017 |
 | Video V-C | 0.885 ± 0.004 (partly in-domain) | 0.527 ± 0.002 | 0.748 ± 0.007 (in-domain) | 0.507 ± 0.050 |
 | Audio v2b | 0.604 ± 0.007 | 0.603 ± 0.006 | 0.601 ± 0.007 | 0.464 ± 0.008 |
 | Audio v2c (API) | 0.969 ± 0.004 (in-domain) | 0.773 ± 0.007 | 0.782 ± 0.001 (in-domain) | 0.419 ± 0.004 |
@@ -82,8 +107,14 @@ MAVOS-DD test (6,800 videos, 8 languages), AV-Deepfake1M validation subset (6,00
 
 Brackets are Wilson 95% intervals. The previous audio model (v2b) flagged 45.8% (R1) and 55.9% (R2) of real clips at the same kind of threshold; v2c flags far fewer real clips but is also more conservative on fakes, so this shows fewer false alarms, not better real-world detection. Per-file scores are in `reports/eval_realworld/` and `reports/eval_realworld_v2c/`.
 
+### Negative results since November
+
+V-D, CLIP features, M1 with DF40 or Celeb-DF++ added, V-B at 448 px, a full-face R(2+1)D (M4), merging audio into the face decision, and audio v4 were all tried against conditions written beforehand and not adopted. Adding data usually helped a lot inside the added domain and little or not at all elsewhere. Details and dates are in `docs/protocol.md`.
+
 ### Known limitations
 
+- On TalkingHeadBench (talking heads generated from one image; scored with V-B only, before M1 and M2) 5.4% of fakes were flagged, about the false-alarm rate. Four well-known deepfakes from YouTube were all missed by the current face branch.
+- The voice branch detects almost no commercial text-to-speech on DeepSpeak (2.9%).
 - Cross-dataset results are far below in-domain results; on the newer out-of-domain sets the API video model is close to chance.
 - The video models target face swap / reenactment. They are not designed for fully AI-generated (diffusion) video.
 - V-B fakes are face swaps between FF++ identities only; detection drops on unseen tools (78.7%) and after GFPGAN enhancement (48.0%), and call compression nearly triples false alarms on real video.
@@ -106,28 +137,28 @@ Run any script with `--help` for its arguments.
 
 ## Not included
 
-- **Datasets.** FaceForensics++, Celeb-DF v2, ASVspoof 2019 LA, In-the-Wild, MAVOS-DD, AV-Deepfake1M, LAV-DF, SocialDF and RIRS_NOISES must be obtained from their owners under their own terms. Commons clips can be re-downloaded with `scripts/collect_commons.py`. No videos, audio, face crops, generated face swaps, heatmaps or other derived images are in this repository.
-- **Per-file lists for AV-Deepfake1M and SocialDF** (subset list, per-video predictions, download log) are kept private; only aggregate results are published.
+- **Datasets.** FaceForensics++, Celeb-DF v2, ASVspoof 2019 LA, In-the-Wild, MAVOS-DD, AV-Deepfake1M, LAV-DF, SocialDF, DeepSpeak v2, ASVspoof 5, DF40, Celeb-DF++, TalkingHeadBench and RIRS_NOISES must be obtained from their owners under their own terms. Commons clips can be re-downloaded with `scripts/collect_commons.py`. No videos, audio, face crops, generated face swaps, heatmaps or other derived images are in this repository.
+- **Per-file lists and scores for AV-Deepfake1M, SocialDF, DeepSpeak v2, DF40 and Celeb-DF++**, and the scripts that download gated datasets, are kept private; only aggregate results are published.
 - **Model weights.** Trained checkpoints (`*.pt`) are not published.
-- **Third-party model files** expected under `models/`: MediaPipe `blaze_face_short_range.tflite` and `face_landmarker.task`, and `facebook/wav2vec2-base` (config + weights) in `models/wav2vec2-base/`.
+- **Third-party model files** expected under `models/`: MediaPipe `blaze_face_short_range.tflite` and `face_landmarker.task`, and `facebook/wav2vec2-base` (config + weights) in `models/wav2vec2-base/`, and the SyncNet weights from VGG Oxford.
 
 ## Running the API
 
 Requires the checkpoints and model files above.
 
 ```bash
-docker build -t deepfake-api:cpu .
-docker run --rm --cpus=4 --memory=4g -p 8000:8000 deepfake-api:cpu
+uvicorn api:app --app-dir src --port 8000
 ```
 
 Open `http://localhost:8000/` for the demo page (Vietnamese) or `http://localhost:8000/docs` for the API.
 
-- `POST /predict`: video file; uses V-B seed 44. Returns a fake probability, label (FF++ validation EER threshold 0.6697), per-frame scores and an optional Grad-CAM heatmap. Returns `no_reliable_face` when fewer than 4 frames contain a usable face, and `unreadable` when no frame can be decoded.
+- `POST /predict`: video file, first 20 seconds; uses V-B, M1 and M2 (3 seeds each). Returns the component scores, the verdict, per-frame scores and an optional Grad-CAM heatmap.
 - `POST /predict_audio`: `.wav`/`.flac` or a video (audio extracted with ffmpeg); uses audio v2c seed 44 (layer 4), trims silence, returns a logit, spoof probability and label (EER threshold 6.8268), or `no_audio`.
-- Every result also has a three-level `verdict`: `high_suspicion` (score at or above the 5%-false-alarm threshold on validation data: video 0.7163, audio logit 7.4202), `no_sign_detected`, or `inconclusive`.
+- `POST /predict_sync`: lip-sync check with SyncNet, reference only.
+- Every face and voice result also has a three-level `verdict`: `high_suspicion` (face: V-B ≥ 0.83425 or combined M1 + M2 score ≥ 2.36515; voice: logit ≥ 7.4202), `no_sign_detected`, or `inconclusive`.
 - Files over 100 MB are rejected (HTTP 413).
 
-Measured CPU latency in Docker (n = 20, 2 warm-up runs excluded): video mean 1.51 s (p95 2.40 s); audio file mean 0.140 s, audio from video mean 0.256 s. API scores match the offline evaluation code (video max |d| 0.0048, audio 0.0000). Results are for reference only and are not a forensic judgement.
+Mean CPU time per video (23 December, 4 cores, 20 videos, outside Docker): face with Grad-CAM 12.2 s, lip sync 9.3 s, voice 0.5 s; peak memory about 4.8 GB. **The Dockerfile has not been updated for M1, M2 and SyncNet**, so run the API directly with `uvicorn api:app --app-dir src`. Results are for reference only and are not a forensic judgement.
 
 ## Environment
 
@@ -139,6 +170,10 @@ source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 ```
 
+## Use of AI tools
+
+Claude (Anthropic) helped write part of the code. Gemini (Google) was only tested in a small side experiment (`scripts/gemini_pilot.py`) and is not part of the API here.
+
 ## Tests
 
 ```bash
@@ -149,4 +184,4 @@ python -m pytest tests -q
 
 ## License
 
-Code: MIT (see `LICENSE`). Datasets and third-party models keep their own licenses.
+Code: MIT (see `LICENSE`). `src/syncnet_model.py` is taken from [syncnet_python](https://github.com/joonson/syncnet_python), Copyright (c) 2016-present Joon Son Chung, MIT License. Datasets and third-party models keep their own licenses.

@@ -1,0 +1,13 @@
+{
+ "sign": -1,
+ "val_auc_mean": 0.6832,
+ "n": 1467,
+ "n_fake": 1023,
+ "feature": "fconf_min",
+ "auc_sync_alone": 0.6699,
+ "auc_va_cv": 0.7614,
+ "auc_vas_cv": 0.8183,
+ "gain": 0.0568,
+ "use_fusion": true,
+ "show_card": true
+}

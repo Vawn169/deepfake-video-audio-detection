@@ -10,3 +10,7 @@ mlruns/
 models/
 bad_files.txt
 reports/_montage_check.jpg
+.env_gemini
+.env
+.venv_gemini/
+.venv_dl/

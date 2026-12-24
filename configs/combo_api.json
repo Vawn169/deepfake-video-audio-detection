@@ -1,0 +1,14 @@
+{
+ "source": "reports/improve/combo_val_scores.csv + combo_chosen.json (protocol 2026-11-30, chon 30/11)",
+ "components": [
+  "m1",
+  "m2"
+ ],
+ "T_vb": 0.8342501322428385,
+ "T_new": 2.3651518599801737,
+ "m1_logit_mean": -3.557511387998304,
+ "m1_logit_std": 3.9565516810329218,
+ "m2_mean": -3.039110059134882,
+ "m2_std": 4.458043862936838,
+ "n_ref_real": 1154
+}

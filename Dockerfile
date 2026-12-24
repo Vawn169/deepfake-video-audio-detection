@@ -19,6 +19,8 @@ RUN pip install torch==2.11.0 torchvision==0.26.0 \
 
 COPY src/ src/
 COPY models/ models/
+COPY checkpoints_video_vb_s42/best_effnet_b0.pt checkpoints_video_vb_s42/best_effnet_b0.pt
+COPY checkpoints_video_vb_s43/best_effnet_b0.pt checkpoints_video_vb_s43/best_effnet_b0.pt
 COPY checkpoints_video_vb_s44/best_effnet_b0.pt checkpoints_video_vb_s44/best_effnet_b0.pt
 COPY checkpoints_audio_v2c_s44/best_mlp.pt checkpoints_audio_v2c_s44/best_mlp.pt
 

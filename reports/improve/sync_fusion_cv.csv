@@ -1,0 +1,2 @@
+n,n_fake,feature,auc_sync_alone,auc_va_cv,auc_vas_cv,gain,use_fusion,show_card
+1467,1023,fconf_min,0.6699,0.7614,0.8183,0.0568,True,True

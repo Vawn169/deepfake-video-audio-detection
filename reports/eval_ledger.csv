@@ -497,3 +497,11 @@ time,ckpt,dataset,auc
 2026-11-17 15:56:18,checkpoints_audio_v2c_s42/best_mlp.pt,R4 audio,0.2260
 2026-11-17 15:56:18,checkpoints_audio_v2c_s43/best_mlp.pt,R4 audio,0.2228
 2026-11-17 15:56:18,checkpoints_audio_v2c_s44/best_mlp.pt,R4 audio,0.2298
+2026-12-23 11:26:28,V-B ens3,DeepSpeak test hinh (test cuoi),0.6412
+2026-12-23 11:26:28,M1 ens3,DeepSpeak test hinh (test cuoi),0.9753
+2026-12-23 11:26:28,M2 ens3,DeepSpeak test hinh (test cuoi),0.9602
+2026-12-23 11:26:28,TB z M1+M2,DeepSpeak test hinh (test cuoi),0.9842
+2026-12-23 11:26:28,audio_v4 ens3,DeepSpeak test tieng AUC (test cuoi),0.9693
+2026-12-23 11:26:28,audio_v4 ens3,In-the-Wild EER (test cuoi),0.2242
+2026-12-23 11:26:28,audio_v2c_s44,DeepSpeak test tieng AUC (test cuoi),0.4747
+2026-12-23 11:26:28,audio_v2c_s44,In-the-Wild EER (test cuoi),0.1988
